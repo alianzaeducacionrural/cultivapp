@@ -60,4 +60,4 @@ Si prefieres Vercel:
 ## Qué incluye y qué no
 
 Incluye: se ve bien en celular y en PC (el docente tiene menú lateral en pantalla grande), entrar con usuario y contraseña, guías por pasos, actividad con tareas, autoevaluación con nota, dudas al docente, panel de administración del docente (estadísticas, tabla de avance por estudiante y guía con descarga a Excel, crear/reiniciar/eliminar estudiantes, guías, dudas), funcionamiento sin internet.
-No incluye por ahora: subir PDF de guías (las guías se escriben en pasos cortos, estilo Escuela Nueva), fotos en la actividad, lectura en voz alta, recuperar contraseña (el docente crea una cuenta nueva).
+Las guías reales en PDF (carpeta `guias/`) se abren desde cada guía y se pueden guardar para leer sin internet. No incluye por ahora: subir PDF nuevos desde la app (las guías se escriben en pasos cortos, estilo Escuela Nueva; los PDF se agregan a la carpeta `guias/`), fotos en la actividad, lectura en voz alta, recuperar contraseña (el docente crea una cuenta nueva).

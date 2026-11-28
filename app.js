@@ -33,6 +33,11 @@
     limon: { n: 'Limón Tahití', bg: '#D9F5C0', ic: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.500" fill="#8FCB2E" stroke="#4F7F1A" stroke-width="1.400"/><path d="M7.500 9.500c1-1.500 2.200-2.300 3.500-2.600" fill="none" stroke="#DFF5A8" stroke-width="1.600" stroke-linecap="round"/><path d="M12 4.500c.5-1.600 1.800-2.500 4-2.500-.2 2-1.500 3.200-4 2.500z" fill="#3FA34D"/></svg>` },
     otro: { n: 'Otro', bg: '#DDF3E4', ic: s => I('sprout', s, '#138A5E', 2) }
   };
+  // PDF de las guías reales (guias/): se abren en el visor del celular o del computador
+  const PDFS = { platano: 'platano', cacao: 'cacao', limon: 'limon' };
+  const pdfUrl = (g, kind) => (PDFS[g.crop] ? `guias/${PDFS[g.crop]}-${kind}.pdf` : null);
+  const pdfCard = (url, label, sub) => `<div class="card pdfc"><span class="ico" style="background:#FFD9E5">${I('book', 30, '#B0185A', 2.2)}</span><div class="grow"><b>${label}</b><span class="d">${sub}</span></div>
+    <a class="ibtn sm" href="${url}" target="_blank" rel="noopener">Abrir</a><button class="ibtn sm" data-act="savepdf" data-u="${url}" data-pdf="${url}">Guardar sin internet</button></div>`;
   const crop = g => CROPS[g.crop] || CROPS.otro;
   const cname = g => (CROPS[g.crop] && g.crop !== 'otro' ? CROPS[g.crop].n : g.title);
 
@@ -108,7 +113,7 @@
     const g = S.guide(id); if (!g) return notFound();
     const c = crop(g);
     return `${back('#/')}<div class="hdrcrop"><div class="big" style="background:${c.bg}">${c.ic(58)}</div><div><p class="kick">${esc(cname(g) === g.title ? '' : cname(g))}</p><h1 class="t" style="font-size:31px">${esc(g.title)}</h1></div></div>
-      <div class="stack pad" style="padding-top:16px">${g.steps.map((s, i) => `<div class="card step"><div class="num">${i + 1}</div><div class="grow"><b>${esc(s.t)}</b>${s.d ? `<span class="d">${esc(s.d)}</span>` : ''}</div><div class="ico" style="background:${c.bg}">${c.ic(34)}</div></div>`).join('')}</div>
+      <div class="stack pad" style="padding-top:16px">${pdfUrl(g, 'guia') ? pdfCard(pdfUrl(g, 'guia'), 'Guía completa en PDF', 'Con todas las explicaciones') : ''}${g.steps.map((s, i) => `<div class="card step"><div class="num">${i + 1}</div><div class="grow"><b>${esc(s.t)}</b>${s.d ? `<span class="d">${esc(s.d)}</span>` : ''}</div><div class="ico" style="background:${c.bg}">${c.ic(34)}</div></div>`).join('')}</div>
       <div class="bar"><a class="btn sec" href="#/duda/${esc(g.id)}">${I('chat', 26, '#2A6FA3')}Tengo una duda</a><a class="btn" href="#/actividad/${esc(g.id)}">Hacer la actividad ${I('arrow', 28, '#10261B', 2.6)}</a></div>`;
   }
 
@@ -211,7 +216,7 @@
   function viewGuias() {
     const rows = S.guides().map(g => { const c = crop(g);
       return `<div class="card row"><span class="ico" style="background:${c.bg};border-radius:50%">${c.ic(36)}</span><div class="grow"><b style="font-size:20px;line-height:1.15">${esc(g.title)}</b><p class="muted" style="font-size:15px">${g.steps.length} pasos · ${g.tasks.length} tareas · ${g.questions.length} preguntas</p></div>
-        <a class="ibtn sm" href="#/d/guia/${esc(g.id)}" aria-label="Editar ${esc(g.title)}">${I('pencil', 22, '#10261B', 2.4)}</a><button class="ibtn sm danger" data-act="delGuide" data-g="${esc(g.id)}" aria-label="Borrar ${esc(g.title)}">${I('trash', 22, '#B0185A', 2.4)}</button></div>`; }).join('');
+        <a class="ibtn sm" href="#/d/guia/${esc(g.id)}" aria-label="Editar ${esc(g.title)}">${I('pencil', 22, '#10261B', 2.4)}</a><button class="ibtn sm danger" data-act="delGuide" data-g="${esc(g.id)}" aria-label="Borrar ${esc(g.title)}">${I('trash', 22, '#B0185A', 2.4)}</button>${pdfUrl(g, 'guia') ? `<div class="row" style="flex-basis:100%;gap:8px"><a class="ibtn sm" href="${pdfUrl(g, 'guia')}" target="_blank" rel="noopener">${I('book', 20, '#10261B', 2.4)}Guía en PDF</a><a class="ibtn sm" href="${pdfUrl(g, 'plan')}" target="_blank" rel="noopener">${I('book', 20, '#10261B', 2.4)}Plan de asistencia técnica</a></div>` : ''}</div>`; }).join('');
     return `${title('Guías', 'Pasos cortos, actividad y preguntas')}<div class="stack pad dgrid" style="padding-top:14px">${rows || '<div class="empty" style="margin:0">Aún no hay guías.</div>'}<a class="btn" href="#/d/guia/nueva">Nueva guía ${I('plus', 28, '#10261B', 2.8)}</a></div>${teacherNav('g')}`;
   }
 
@@ -304,6 +309,11 @@
     app.innerHTML = html;
     if (lastHash !== h) window.scrollTo(0, 0);
     lastHash = h;
+    markPdfs();
+  }
+  function markPdfs() {
+    const bs = [...document.querySelectorAll('[data-pdf]')]; if (!bs.length || !window.caches) return;
+    caches.open('cultivapp-pdf').then(c => bs.forEach(b => c.match(b.dataset.pdf).then(r => { if (r) { b.textContent = 'Guardada'; b.disabled = true; } })));
   }
 
   // ---------- eventos ----------
@@ -333,6 +343,12 @@
     addQ() { collect(); D.questions.push({ q: '', o: ['', '', ''], c: 0 }); render(true); },
     delStep(el) { collect(); D.steps.splice(+el.dataset.i, 1); render(true); },
     delTask(el) { collect(); D.tasks.splice(+el.dataset.i, 1); render(true); },
+    async savepdf(el) {
+      if (!navigator.onLine) { el.textContent = 'Necesitas internet'; return; }
+      el.disabled = true; el.textContent = 'Guardando…';
+      try { await (await caches.open('cultivapp-pdf')).add(el.dataset.u); el.textContent = 'Guardada'; }
+      catch (e) { el.disabled = false; el.textContent = 'No se pudo. Reintentar'; }
+    },
     csv() { const url = URL.createObjectURL(new Blob([S.exportCSV()], { type: 'text/csv;charset=utf-8' })), l = document.createElement('a'); l.href = url; l.download = 'avance-cultivapp.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); },
     resetStu(el) { if (confirm('¿Borrar todo el avance de ' + S.nameOf(el.dataset.id) + '? No se puede deshacer.')) { S.resetProgress(el.dataset.id); render(true); } },
     delStu(el) { if (confirm('¿Eliminar a ' + S.nameOf(el.dataset.id) + ' con su avance y sus dudas? No se puede deshacer.')) { S.deleteStudent(el.dataset.id); render(true); } },
