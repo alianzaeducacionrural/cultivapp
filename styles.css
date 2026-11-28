@@ -111,9 +111,10 @@ textarea.plain{height:auto;min-height:110px;padding:14px 16px;resize:vertical}
 .dhead{background:var(--g);color:var(--bg);padding:26px 22px 18px;border-radius:0 0 28px 28px;display:flex;flex-direction:column;gap:10px}
 .dhead .chipS{background:var(--gd);color:var(--bg);align-self:flex-start;min-height:40px;font-size:15px}
 .dhead .chipS svg{stroke:var(--lime)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 22px 0}
-.stat{padding:10px 8px;border-radius:18px;background:#fff;border:2px solid var(--ink);text-align:center}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:14px 22px 0}
+.stat{grid-column:span 2;padding:10px 8px;border-radius:18px;background:#fff;border:2px solid var(--ink);text-align:center}
 .stat b{display:block;font-family:var(--disp);font-weight:800;font-size:30px;line-height:1}
+.stat:nth-child(n+4){grid-column:span 3}
 .stat span{font-size:15px;font-weight:800;color:var(--muted)}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 22px 0}
 .act{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-height:100px;padding:12px 14px;border-radius:22px;border:2px solid var(--ink);background:#fff;box-shadow:0 4px 0 var(--ink);text-decoration:none;font-size:19px;font-weight:800;line-height:1.1}
@@ -133,4 +134,33 @@ textarea.plain{height:auto;min-height:110px;padding:14px 16px;resize:vertical}
 .answer{padding:8px 10px;border-radius:12px;background:var(--tint);font-weight:700;color:#0B4A32;font-size:17px;margin-top:6px}
 .sep{height:8px}
 
+/* tabla de avance */
+.mx{overflow-x:auto;border:2px solid var(--ink);border-radius:18px;background:#fff}
+.mx table{border-collapse:collapse;width:100%;font-size:16px}
+.mx th,.mx td{padding:10px 12px;text-align:center;border-bottom:1.5px solid var(--track);white-space:nowrap}
+.mx thead th{background:var(--tint);font-family:var(--disp);font-weight:800;font-size:15px}
+.mx th:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:800}
+.mx thead th:first-child{background:var(--tint)}
+.mx tr:last-child th,.mx tr:last-child td{border-bottom:0}
+.mc.yes{color:#0B4A32;font-weight:800}.mc.yes svg{vertical-align:-4px;margin-right:4px}
+.mc.mid{color:#8A6200;font-weight:800}.mc.none{color:#8FA898}
+
+/* pantalla grande */
+@media (min-width:900px){
+  body.stu #app{max-width:760px}
+  body.stu .bar,body.stu .nav{width:min(760px,100%)}
+  body.stu .grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.stu .grid2 .tile:last-child:nth-child(odd){grid-column:auto}
+  body.adm{padding-left:240px}
+  body.adm #app{max-width:1040px;padding-bottom:40px}
+  body.adm .dhead{padding-top:30px}
+  body.adm .nav{left:0;top:0;bottom:0;transform:none;width:240px;flex-direction:column;justify-content:flex-start;gap:6px;padding:90px 14px 14px;border-top:0;border-right:2px solid var(--ink)}
+  body.adm .nav::before{content:'CultivApp';position:absolute;top:26px;left:24px;font-family:var(--disp);font-weight:800;font-size:28px;color:var(--g)}
+  body.adm .nav a{flex:none;flex-direction:row;gap:12px;padding:12px 14px;font-size:18px}
+  body.adm .nav .badge{position:static;margin-left:auto}
+  body.adm .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+  body.adm .stat:nth-child(n){grid-column:auto}
+  body.adm .acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

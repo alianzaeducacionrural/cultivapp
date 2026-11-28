@@ -170,19 +170,29 @@
   }
 
   // ---------- docente ----------
-  function studentRow(s) {
-    const total = S.guides().length, d = S.doneCount(s.id), pct = total ? Math.round(d / total * 100) : 0;
-    const st = total && d === total ? ['Al día', 'check', '#0B4A32', '#138A5E'] : d ? ['En curso', 'sprout', '#0B4A32', '#138A5E'] : ['Sin empezar', 'clock', '#B0185A', '#B0185A'];
-    return `<div class="srow">${avatar(s.name, 'sav')}<div class="grow"><b style="font-size:18px">${esc(s.name)}</b><div class="track l" style="height:10px;margin-top:4px"><i style="width:${pct}%"></i></div></div><span class="st" style="color:${st[2]}">${I(st[1], 18, st[3], 2.8)}${st[0]}</span></div>`;
+  function cell(p, g) {
+    if (p.done) return `<td class="mc yes">${I('check', 18, '#138A5E', 3)}${p.score != null && p.total ? p.score + '/' + p.total : ''}</td>`;
+    const n = g.tasks.filter((_, i) => p.tasks[i]).length;
+    return n ? `<td class="mc mid">${n}/${g.tasks.length}</td>` : '<td class="mc none">—</td>';
   }
 
   function viewDocente() {
-    const u = S.me(), st = S.students();
+    const u = S.me(), st = S.students(), gs = S.guides();
+    let done = 0, sc = 0, nq = 0;
+    st.forEach(s => gs.forEach(g => { const p = S.progressOf(s.id, g.id); if (p.done) done++; if (p.score != null && p.total) { sc += p.score / p.total; nq++; } }));
+    const pairs = st.length * gs.length, pct = pairs ? Math.round(done / pairs * 100) : 0, avg = nq ? Math.round(sc / nq * 100) + '%' : '—';
     const act = (href, ic, bg, col, label, badge) => `<a class="act" href="${href}"><span class="ib" style="background:${bg}">${I(ic, 26, col, 2.4)}</span>${label}${badge ? `<span class="badge" style="top:10px;right:12px" aria-label="${badge} dudas nuevas">${badge}</span>` : ''}</a>`;
-    return `<div class="dhead"><div class="row" style="justify-content:space-between"><p style="font-size:17px;font-weight:700;color:#DDF3E4">Panel del docente</p>${logoutBtn.replace('class="ibtn sm"', 'class="ibtn sm" style="background:#0B5A3C;color:#F3F9EC;border-color:#0B5A3C"').replace(/#10261B/g, '#F3F9EC')}</div><h1 class="t">Hola, ${esc(first(u.name))}</h1>${statusChip()}</div>
-      <div class="stats"><div class="stat"><b>${st.length}</b><span>Estudiantes</span></div><div class="stat"><b>${S.guides().length}</b><span>Guías</span></div><div class="stat"><b>${S.pendingDoubts()}</b><span>Dudas</span></div></div>
+    const stat = (b, l) => `<div class="stat"><b>${b}</b><span>${l}</span></div>`;
+    const perGuide = gs.map(g => { const c = crop(g), n = st.filter(s => S.progressOf(s.id, g.id).done).length, p = st.length ? Math.round(n / st.length * 100) : 0;
+      return `<div class="srow"><span class="ico" style="background:${c.bg};border-radius:50%;width:44px;height:44px">${c.ic(28)}</span><div class="grow"><b style="font-size:18px">${esc(g.title)}</b><div class="track l" style="height:10px;margin-top:4px"><i style="width:${p}%"></i></div></div><span class="st">${n} de ${st.length}</span></div>`; }).join('');
+    const matrix = st.length && gs.length ? `<div class="mx"><table><thead><tr><th>Estudiante</th>${gs.map(g => `<th>${esc(cname(g))}</th>`).join('')}<th>Total</th></tr></thead><tbody>${st.map(s => `<tr><th scope="row">${esc(s.name)}</th>${gs.map(g => cell(S.progressOf(s.id, g.id), g)).join('')}<td class="mc"><b>${S.doneCount(s.id)}/${gs.length}</b></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty" style="margin:0">Aún no hay estudiantes o guías. Crea el primero en "Crear estudiante".</div>';
+    return `<div class="dhead"><div class="row" style="justify-content:space-between"><p style="font-size:17px;font-weight:700;color:#DDF3E4">Panel de administración</p>${logoutBtn.replace('class="ibtn sm"', 'class="ibtn sm" style="background:#0B5A3C;color:#F3F9EC;border-color:#0B5A3C"').replace(/#10261B/g, '#F3F9EC')}</div><h1 class="t">Hola, ${esc(first(u.name))}</h1>${statusChip()}</div>
+      <div class="stats">${stat(st.length, 'Estudiantes')}${stat(gs.length, 'Guías')}${stat(S.pendingDoubts(), 'Dudas sin responder')}${stat(pct + '%', 'Guías terminadas')}${stat(avg, 'Nota promedio')}</div>
       <div class="acts">${act('#/d/guia/nueva', 'up', '#DDF3E4', '#138A5E', 'Subir una guía')}${act('#/d/alumnos', 'users', '#FFD9E5', '#B0185A', 'Crear estudiante')}${act('#/d/guias', 'task', '#FFF0A8', '#8A6200', 'Poner actividad')}${act('#/d/dudas', 'chat', '#DCEBF5', '#2A6FA3', 'Dudas', S.pendingDoubts())}</div>
-      <h2 class="s" style="padding-top:16px">Estudiantes</h2><div class="stack pad" style="gap:8px">${st.map(studentRow).join('') || '<div class="empty">Aún no hay estudiantes. Crea el primero en "Crear estudiante".</div>'}</div>${teacherNav('i')}`;
+      <div class="row" style="justify-content:space-between;padding:0 22px;flex-wrap:wrap"><h2 class="s" style="padding-left:0">Avance por estudiante</h2><button class="ibtn sm" data-act="csv">${I('up', 20, '#10261B', 2.4).replace('<svg ', '<svg style="transform:rotate(180deg)" ')}Bajar tabla (Excel)</button></div>
+      <div class="pad">${matrix}</div>
+      ${gs.length ? `<h2 class="s">Avance por guía</h2><div class="stack pad dgrid" style="gap:8px">${perGuide}</div>` : ''}${teacherNav('i')}`;
   }
 
   let cred = null;
@@ -195,14 +205,14 @@
         ${c ? `<div class="ok">${I('check', 26, '#10261B', 3)} Listo. Anota estos datos y entrégaselos a ${esc(first(c.name))}.</div><div class="cred"><div><span class="muted">Usuario</span><b>${esc(c.username)}</b></div><div><span class="muted">Contraseña</span><b>${esc(c.password)}</b></div></div>` : ''}
         <button class="btn" type="submit">Crear cuenta ${I('plus', 28, '#10261B', 2.8)}</button>
       </form>
-      <h2 class="s">Lista (${S.students().length})</h2><div class="stack pad" style="gap:8px">${S.students().map(s => `<div class="srow">${avatar(s.name, 'sav')}<div class="grow"><b style="font-size:18px">${esc(s.name)}</b><p class="muted" style="font-size:15px">${esc(s.username)}</p></div></div>`).join('') || '<p class="muted">Aún no hay estudiantes.</p>'}</div>${teacherNav('a')}`;
+      <h2 class="s">Lista (${S.students().length})</h2><div class="stack pad dgrid" style="gap:8px">${S.students().map(s => `<div class="srow">${avatar(s.name, 'sav')}<div class="grow"><b style="font-size:18px">${esc(s.name)}</b><p class="muted" style="font-size:15px">${esc(s.username)} · ${S.doneCount(s.id)} de ${S.guides().length} guías</p></div><button class="ibtn sm" data-act="resetStu" data-id="${esc(s.id)}" aria-label="Reiniciar avance de ${esc(s.name)}">${I('refresh', 22, '#10261B', 2.4)}</button><button class="ibtn sm danger" data-act="delStu" data-id="${esc(s.id)}" aria-label="Eliminar a ${esc(s.name)}">${I('trash', 22, '#B0185A', 2.4)}</button></div>`).join('') || '<p class="muted">Aún no hay estudiantes.</p>'}</div>${teacherNav('a')}`;
   }
 
   function viewGuias() {
     const rows = S.guides().map(g => { const c = crop(g);
       return `<div class="card row"><span class="ico" style="background:${c.bg};border-radius:50%">${c.ic(36)}</span><div class="grow"><b style="font-size:20px;line-height:1.15">${esc(g.title)}</b><p class="muted" style="font-size:15px">${g.steps.length} pasos · ${g.tasks.length} tareas · ${g.questions.length} preguntas</p></div>
         <a class="ibtn sm" href="#/d/guia/${esc(g.id)}" aria-label="Editar ${esc(g.title)}">${I('pencil', 22, '#10261B', 2.4)}</a><button class="ibtn sm danger" data-act="delGuide" data-g="${esc(g.id)}" aria-label="Borrar ${esc(g.title)}">${I('trash', 22, '#B0185A', 2.4)}</button></div>`; }).join('');
-    return `${title('Guías', 'Pasos cortos, actividad y preguntas')}<div class="stack pad" style="padding-top:14px">${rows || '<div class="empty" style="margin:0">Aún no hay guías.</div>'}<a class="btn" href="#/d/guia/nueva">Nueva guía ${I('plus', 28, '#10261B', 2.8)}</a></div>${teacherNav('g')}`;
+    return `${title('Guías', 'Pasos cortos, actividad y preguntas')}<div class="stack pad dgrid" style="padding-top:14px">${rows || '<div class="empty" style="margin:0">Aún no hay guías.</div>'}<a class="btn" href="#/d/guia/nueva">Nueva guía ${I('plus', 28, '#10261B', 2.8)}</a></div>${teacherNav('g')}`;
   }
 
   let D = null;
@@ -241,15 +251,15 @@
         <button type="button" class="btn sec" data-act="addQ">${I('plus', 24, '#2A6FA3', 2.8)}Añadir pregunta</button>
         <div id="msg" role="alert"></div>
         <button class="btn" type="submit">Guardar guía ${I('check', 28, '#10261B', 3)}</button>
-      </form>`;
+      </form>${teacherNav('g')}`;
   }
 
   function viewDudasDoc() {
     const rows = S.allDoubts().map(d => { const g = d.guide_id ? S.guide(d.guide_id) : null, nm = S.nameOf(d.user_id);
-      return `<div class="card"><div class="row">${avatar(nm, 'sav')}<div class="grow"><b style="font-size:18px">${esc(nm)}</b><p class="muted" style="font-size:14px">${g ? esc(cname(g)) + ' · ' : ''}${new Date(d.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</p></div>${d.answer ? `<span class="st" style="color:#0B4A32">${I('check', 16, '#138A5E', 3)}Respondida</span>` : `<span class="pill" style="background:var(--pink);color:#fff;padding:2px 10px;font-size:14px">Nueva</span>`}</div>
+      return `<div class="card"><div class="row">${avatar(nm, 'sav')}<div class="grow"><b style="font-size:18px">${esc(nm)}</b><p class="muted" style="font-size:14px">${g ? esc(cname(g)) + ' · ' : ''}${new Date(d.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</p></div>${d.answer ? `<span class="st" style="color:#0B4A32">${I('check', 16, '#138A5E', 3)}Respondida</span>` : `<span class="pill" style="background:var(--pink);color:#fff;padding:2px 10px;font-size:14px">Nueva</span>`}<button class="ibtn sm danger" data-act="delDoubt" data-id="${esc(d.id)}" aria-label="Borrar duda">${I('trash', 20, '#B0185A', 2.4)}</button></div>
         <p style="font-size:19px;font-weight:700;line-height:1.3;margin-top:8px">${esc(d.text)}</p>
         ${d.answer ? `<p class="answer"><b>Tu respuesta:</b> ${esc(d.answer)}</p>` : `<form data-form="answer" data-id="${esc(d.id)}" class="row" style="margin-top:8px" novalidate><input class="mini" name="a" placeholder="Escribe tu respuesta…" aria-label="Respuesta"><button class="ibtn" type="submit" style="min-height:52px;background:var(--lime)">Enviar</button></form>`}</div>`; }).join('');
-    return `${title('Dudas', S.pendingDoubts() ? S.pendingDoubts() + ' esperan respuesta' : 'No hay dudas pendientes')}<div class="stack pad" style="padding-top:14px">${rows || '<div class="empty" style="margin:0">Aún no hay dudas.</div>'}</div>${teacherNav('d')}`;
+    return `${title('Dudas', S.pendingDoubts() ? S.pendingDoubts() + ' esperan respuesta' : 'No hay dudas pendientes')}<div class="stack pad dgrid" style="padding-top:14px">${rows || '<div class="empty" style="margin:0">Aún no hay dudas.</div>'}</div>${teacherNav('d')}`;
   }
 
   // ---------- rutas ----------
@@ -289,6 +299,7 @@
     if (!/^\/quiz\//.test(h)) Q = null;
     const html = route();
     if (html == null) return;
+    document.body.className = !S.me() ? 'lg' : S.me().role === 'docente' ? 'adm' : 'stu';
     app.className = /class="(bar|nav)"/.test(html) ? '' : 'nopad';
     app.innerHTML = html;
     if (lastHash !== h) window.scrollTo(0, 0);
@@ -322,6 +333,10 @@
     addQ() { collect(); D.questions.push({ q: '', o: ['', '', ''], c: 0 }); render(true); },
     delStep(el) { collect(); D.steps.splice(+el.dataset.i, 1); render(true); },
     delTask(el) { collect(); D.tasks.splice(+el.dataset.i, 1); render(true); },
+    csv() { const url = URL.createObjectURL(new Blob([S.exportCSV()], { type: 'text/csv;charset=utf-8' })), l = document.createElement('a'); l.href = url; l.download = 'avance-cultivapp.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); },
+    resetStu(el) { if (confirm('¿Borrar todo el avance de ' + S.nameOf(el.dataset.id) + '? No se puede deshacer.')) { S.resetProgress(el.dataset.id); render(true); } },
+    delStu(el) { if (confirm('¿Eliminar a ' + S.nameOf(el.dataset.id) + ' con su avance y sus dudas? No se puede deshacer.')) { S.deleteStudent(el.dataset.id); render(true); } },
+    delDoubt(el) { if (confirm('¿Borrar esta duda?')) { S.deleteDoubt(el.dataset.id); render(true); } },
     delQ(el) { collect(); D.questions.splice(+el.dataset.i, 1); render(true); }
   };
 

@@ -85,7 +85,7 @@
   function push(op) {
     if (op.t === 'upsert') return rest(op.table + '?on_conflict=' + CONFLICT[op.table], { method: 'POST', body: op.row, prefer: 'resolution=merge-duplicates,return=minimal' });
     if (op.t === 'patch') return rest(op.table + '?id=eq.' + op.id, { method: 'PATCH', body: op.row, prefer: 'return=minimal' });
-    if (op.t === 'del') return rest(op.table + '?id=eq.' + op.id, { method: 'DELETE', prefer: 'return=minimal' });
+    if (op.t === 'del') return rest(op.table + '?' + (op.match || 'id=eq.' + op.id), { method: 'DELETE', prefer: 'return=minimal' });
   }
 
   function queue(op) {
@@ -122,7 +122,7 @@
       const inOutbox = new Set(S.outbox.map(o => o.key));
       S.progress = {};
       pr.forEach(r => { (S.progress[r.user_id] = S.progress[r.user_id] || {})[r.guide_id] = { tasks: r.tasks || [], score: r.score, total: r.total, done: r.done }; });
-      S.outbox.filter(o => o.table === 'progress').forEach(o => { (S.progress[o.row.user_id] = S.progress[o.row.user_id] || {})[o.row.guide_id] = { tasks: o.row.tasks, score: o.row.score, total: o.row.total, done: o.row.done }; });
+      S.outbox.filter(o => o.table === 'progress' && o.t === 'upsert').forEach(o => { (S.progress[o.row.user_id] = S.progress[o.row.user_id] || {})[o.row.guide_id] = { tasks: o.row.tasks, score: o.row.score, total: o.row.total, done: o.row.done }; });
       S.doubts = db.concat(S.doubts.filter(d => inOutbox.has('upsert:doubts:' + d.id) && !db.some(x => x.id === d.id)));
       S.lastSync = Date.now(); save();
     } catch (e) { out = { ok: false, error: e.message }; }
@@ -228,6 +228,30 @@
     emit();
   }
 
+  function resetProgress(uid) {
+    delete S.progress[uid]; save();
+    queue({ t: 'del', table: 'progress', id: uid, match: 'user_id=eq.' + uid });
+    emit();
+  }
+  function deleteStudent(uid) {
+    S.profiles = S.profiles.filter(p => p.id !== uid); S.users = S.users.filter(u => u.id !== uid);
+    delete S.progress[uid]; S.doubts = S.doubts.filter(d => d.user_id !== uid); save();
+    queue({ t: 'del', table: 'profiles', id: uid });
+    emit();
+  }
+  function deleteDoubt(id) {
+    S.doubts = S.doubts.filter(d => d.id !== id); save();
+    queue({ t: 'del', table: 'doubts', id });
+    emit();
+  }
+  // tabla de avance para Excel (separador ; y BOM para que abra bien en español)
+  function exportCSV() {
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', gs = S.guides;
+    const head = ['Estudiante', 'Usuario'].concat(...gs.map(g => [g.title + ' (tareas)', g.title + ' (nota)'])).concat('Guías terminadas');
+    const rows = students().map(s => [s.name, s.username].concat(...gs.map(g => { const p = progressOf(s.id, g.id); return [p.tasks.filter(Boolean).length + '/' + g.tasks.length, p.score == null ? '' : p.score + '/' + p.total]; })).concat(doneCount(s.id) + '/' + gs.length));
+    return '\ufeff' + [head].concat(rows).map(r => r.map(q).join(';')).join('\r\n');
+  }
+
   const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/).filter(Boolean);
   function uniqueUsername(name) {
     const w = slug(name);
@@ -264,6 +288,6 @@
     pendingDoubts: () => S.doubts.filter(d => !d.answer).length,
     pending: () => (S.session ? S.outbox.filter(o => o.owner === S.session.id).length : 0),
     isSyncing: () => syncing, lastSync: () => S.lastSync,
-    setTask, saveQuiz, addDoubt, answerDoubt, saveGuide, deleteGuide, createStudent
+    setTask, saveQuiz, addDoubt, answerDoubt, saveGuide, deleteGuide, createStudent, resetProgress, deleteStudent, deleteDoubt, exportCSV
   };
 })();

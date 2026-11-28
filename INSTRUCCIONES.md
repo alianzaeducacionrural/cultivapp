@@ -38,7 +38,13 @@ Las guías de la demostración son de **ejemplo**: el docente las cambia o las b
 Con eso, el docente entra con `profe` y la contraseña del paso 4, crea los estudiantes desde la app y ellos entran con el usuario y la contraseña que la app les genera.
 Cada estudiante entra **una vez con internet**; después todo funciona sin señal y se sincroniza solo cuando vuelve.
 
-## 3. Publicarla (Vercel), gratis
+Si ya habías pegado una versión anterior de `schema.sql`, ejecuta de nuevo solo las últimas 3 líneas (las de "el docente puede borrar..."): son las que dejan reiniciar y eliminar estudiantes.
+Eliminar un estudiante borra su perfil, avance y dudas; su usuario deja de poder entrar.
+
+## 3. Publicarla en GitHub Pages (ya está) o en Vercel
+
+La app ya está publicada en https://alianzaeducacionrural.github.io/cultivapp/ : cada cambio que se sube a la rama `main` se actualiza solo.
+Si prefieres Vercel:
 
 1. Crea una cuenta en https://vercel.com.
 2. **Add New → Project**: sube la carpeta `app` (o conéctala desde GitHub). Framework: **Other**. No hay comandos de construcción.
@@ -53,5 +59,5 @@ Cada estudiante entra **una vez con internet**; después todo funciona sin seña
 
 ## Qué incluye y qué no
 
-Incluye: entrar con usuario y contraseña, guías por pasos, actividad con tareas, autoevaluación con nota, dudas al docente, panel del docente (estudiantes, guías, avance, dudas), funcionamiento sin internet.
+Incluye: se ve bien en celular y en PC (el docente tiene menú lateral en pantalla grande), entrar con usuario y contraseña, guías por pasos, actividad con tareas, autoevaluación con nota, dudas al docente, panel de administración del docente (estadísticas, tabla de avance por estudiante y guía con descarga a Excel, crear/reiniciar/eliminar estudiantes, guías, dudas), funcionamiento sin internet.
 No incluye por ahora: subir PDF de guías (las guías se escriben en pasos cortos, estilo Escuela Nueva), fotos en la actividad, lectura en voz alta, recuperar contraseña (el docente crea una cuenta nueva).

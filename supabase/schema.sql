@@ -65,3 +65,8 @@ create policy "avance: actualizar" on progress for update to authenticated using
 create policy "dudas: ver" on doubts for select to authenticated using (user_id = auth.uid() or is_teacher());
 create policy "dudas: preguntar" on doubts for insert to authenticated with check (user_id = auth.uid());
 create policy "dudas: responder" on doubts for update to authenticated using (is_teacher()) with check (is_teacher());
+
+-- el docente puede borrar estudiantes (perfil), su avance y sus dudas
+create policy "perfil: docente borra" on profiles for delete to authenticated using (is_teacher() and role = 'estudiante');
+create policy "avance: docente borra" on progress for delete to authenticated using (is_teacher());
+create policy "dudas: docente borra" on doubts for delete to authenticated using (is_teacher());
