@@ -111,4 +111,5 @@ _Ninguno._
 
 **Enlaces usados**
 - Prototipo de diseño interactivo (11 pantallas, privado del usuario): https://claude.ai/artifact/7y17CyXEgXWeNA5nhDGKN9 . Ya no es lo que se usa: la app real está en `app/`. Conserva las pantallas de la versión previa (sin el botón "Escuchar").
-- Pendiente: no hay URL de despliegue todavía (Vercel y Supabase no se han creado).
+- Repositorio en GitHub (privado, cuenta `alianzaeducacionrural`, rama `main`): https://github.com/alianzaeducacionrural/cultivapp . Tiene la carpeta `app/` completa, el manual en `manual/Manual-CultivApp.pdf` y el esquema de Supabase.
+- Pendiente: no hay URL de despliegue todavía (Vercel y Supabase no se han creado). Vercel puede conectarse a ese repositorio.
