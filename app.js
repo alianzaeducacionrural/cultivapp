@@ -73,8 +73,8 @@
       <div class="in"><div class="logo">${I('sprout', 46, '#138A5E', 2)}</div><h1>CultivApp</h1><p>Aprende en tu finca</p></div></div>
     <form class="pad stack" data-form="login" style="padding-top:6px" novalidate>
       <h2 class="disp" style="font-size:26px;font-weight:700">Entra con tu usuario</h2>
-      <div class="field"><label for="u">Tu usuario</label><div class="inp">${I('user', 26, '#138A5E', 2).replace('style="flex:none"', '')}<input id="u" name="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div></div>
-      <div class="field"><label for="p">Tu contraseña</label><div class="inp">${I('lock', 26, '#138A5E', 2)}<input id="p" name="p" type="password" autocomplete="current-password" required><button type="button" class="eye" data-act="eye" aria-label="Mostrar contraseña">${I('eye', 26)}</button></div></div>
+      <div class="field"><label for="u">Tu usuario</label><div class="inp">${I('user', 26, '#138A5E', 2).replace('<svg ', '<svg class="lead" ')}<input id="u" name="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div></div>
+      <div class="field"><label for="p">Tu contraseña</label><div class="inp">${I('lock', 26, '#138A5E', 2).replace('<svg ', '<svg class="lead" ')}<input id="p" name="p" type="password" autocomplete="current-password" required><button type="button" class="eye" data-act="eye" aria-label="Mostrar contraseña">${I('eye', 26)}</button></div></div>
       <div id="msg" role="alert"></div>
       <button class="btn" type="submit">Entrar ${I('arrow', 28, '#10261B', 2.6)}</button>
       ${S.REMOTE
