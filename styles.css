@@ -161,7 +161,7 @@ textarea.plain{height:auto;min-height:110px;padding:14px 16px;resize:vertical}
   body.adm form.pad{max-width:760px}
   body.stu #app{max-width:760px}
   body.stu .bar,body.stu .nav{width:min(760px,100%)}
-  body.stu .grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.stu .grid2{grid-template-columns:repeat(4,minmax(0,1fr))}
   body.stu .grid2 .tile:last-child:nth-child(odd){grid-column:auto}
   body.adm{padding-left:240px}
   body.adm #app{max-width:1040px;padding-bottom:40px}

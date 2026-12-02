@@ -9,6 +9,14 @@
     return (c === 'x' ? r : (r & 3) | 8).toString(16);
   });
 
+  // guía de ejemplo armada a partir de guias/cafe-guia.pdf
+  const cafeGuide = () => ({ id: 'g-cafe', crop: 'cafe', title: 'El café: un viaje que comenzó con una semilla',
+    steps: [['Conoce la historia', 'La leyenda cuenta que nació en Etiopía'], ['Integra a los jóvenes', 'Experiencia de la familia más ideas nuevas'], ['Cuida la calidad', 'Desde la variedad hasta el secado del grano'], ['Genera valor', 'Transforma, diferencia y vende mejor'], ['Lleva las cuentas', 'Anota costos, ingresos y gastos'], ['Trabaja seguro', 'Identifica los peligros de la finca']].map(([t, d]) => ({ t, d })),
+    tasks: ['Escribe un reto de la caficultura de tu territorio', 'Escribe una oportunidad que ese reto puede generar', 'Propón una solución que pueda aportar un joven'],
+    questions: [{ q: 'Según la leyenda, ¿quién descubrió el café?', o: ['Kaldi, un pastor de cabras', 'Un comerciante de Europa', 'Un barista'], c: 0 },
+      { q: '¿De qué depende la calidad del café?', o: ['De muchas decisiones en la finca', 'Solo de la suerte', 'Solo del empaque'], c: 0 },
+      { q: '¿Qué ayuda a saber si la finca es rentable?', o: ['Anotar ingresos y gastos', 'Sembrar sin planear', 'No llevar cuentas'], c: 0 }] });
+
   // ---------- estado guardado ----------
   let S = null;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* estado dañado: se vuelve a crear */ }
@@ -17,6 +25,8 @@
     if (!REMOTE) seed();
     save();
   }
+  // quien ya tenía la demostración recibe la guía de café una sola vez (si la borra, no vuelve)
+  if (!REMOTE && !S.cafe) { if (!S.guides.some(g => g.id === 'g-cafe')) S.guides.push(cafeGuide()); S.cafe = 1; save(); }
   let syncing = false;
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin espacio: se sigue en memoria */ } }
@@ -48,6 +58,7 @@
         [['¿Qué no se debe tapar con tierra?', ['El punto del injerto', 'La raíz', 'El abono'], 0],
          ['¿Qué abono es mejor para empezar?', ['Orgánico', 'Ninguno', 'Basura plástica'], 0]])
     ];
+    S.guides.push(cafeGuide());
     const done = (n, score) => ({ tasks: Array(n).fill(true), score, total: 2, done: true });
     S.progress = {
       'u-maria': { 'g-platano': done(3, 2), 'g-cacao': { tasks: [true, true, false], score: null, total: null, done: false } },

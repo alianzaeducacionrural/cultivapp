@@ -31,11 +31,12 @@
     platano: { n: 'Plátano', bg: '#FFF0A8', ic: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c1 8 7 13 16 11-1 2-4 4-8 4C6 22 2 15 4 7z" fill="#F2C94C" stroke="#B8901A" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 7c1-2 2-3 3-4" stroke="#6B8E23" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>` },
     cacao: { n: 'Cacao', bg: '#FFD9E5', ic: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c4 2.5 6.500 7 5.500 12-.8 4-3 6.500-5.500 7-2.500-.5-4.700-3-5.500-7-1-5 1.500-9.500 5.500-12z" fill="#D9822B" stroke="#7A3F12" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3v18M9 6.500c-1.200 4-1.200 8 .3 12M15 6.500c1.200 4 1.200 8-.3 12" fill="none" stroke="#7A3F12" stroke-width="1.100" stroke-linecap="round"/></svg>` },
     limon: { n: 'Limón Tahití', bg: '#D9F5C0', ic: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.500" fill="#8FCB2E" stroke="#4F7F1A" stroke-width="1.400"/><path d="M7.500 9.500c1-1.500 2.200-2.300 3.500-2.600" fill="none" stroke="#DFF5A8" stroke-width="1.600" stroke-linecap="round"/><path d="M12 4.500c.5-1.600 1.800-2.500 4-2.500-.2 2-1.500 3.200-4 2.500z" fill="#3FA34D"/></svg>` },
+    cafe: { n: 'Café', bg: '#F2E1D2', ic: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="9.500" transform="rotate(35 12 12)" fill="#8B5A33" stroke="#4A2C17" stroke-width="1.400"/><path d="M17 6c-6 1-2 7-5 8.500S7 15 7 18" fill="none" stroke="#F2E1D2" stroke-width="1.800" stroke-linecap="round"/></svg>` },
     otro: { n: 'Otro', bg: '#DDF3E4', ic: s => I('sprout', s, '#138A5E', 2) }
   };
   // PDF de las guías reales (guias/): se abren en el visor del celular o del computador
-  const PDFS = { platano: 'platano', cacao: 'cacao', limon: 'limon' };
-  const pdfUrl = (g, kind) => (PDFS[g.crop] ? `guias/${PDFS[g.crop]}-${kind}.pdf` : null);
+  const PDFS = { platano: ['guia', 'plan'], cacao: ['guia', 'plan'], limon: ['guia', 'plan'], cafe: ['guia'] };
+  const pdfUrl = (g, kind) => ((PDFS[g.crop] || []).includes(kind) ? `guias/${g.crop}-${kind}.pdf` : null);
   const pdfCard = (url, label, sub) => `<div class="card pdfc"><span class="ico" style="background:#FFD9E5">${I('book', 30, '#B0185A', 2.2)}</span><div class="grow"><b>${label}</b><span class="d">${sub}</span></div>
     <a class="ibtn sm" href="${url}" target="_blank" rel="noopener">Abrir</a><button class="ibtn sm" data-act="savepdf" data-u="${url}" data-pdf="${url}">Guardar sin internet</button></div>`;
   const crop = g => CROPS[g.crop] || CROPS.otro;
@@ -216,7 +217,7 @@
   function viewGuias() {
     const rows = S.guides().map(g => { const c = crop(g);
       return `<div class="card row"><span class="ico" style="background:${c.bg};border-radius:50%">${c.ic(36)}</span><div class="grow"><b style="font-size:20px;line-height:1.15">${esc(g.title)}</b><p class="muted" style="font-size:15px">${g.steps.length} pasos · ${g.tasks.length} tareas · ${g.questions.length} preguntas</p></div>
-        <a class="ibtn sm" href="#/d/guia/${esc(g.id)}" aria-label="Editar ${esc(g.title)}">${I('pencil', 22, '#10261B', 2.4)}</a><button class="ibtn sm danger" data-act="delGuide" data-g="${esc(g.id)}" aria-label="Borrar ${esc(g.title)}">${I('trash', 22, '#B0185A', 2.4)}</button>${pdfUrl(g, 'guia') ? `<div class="row" style="flex-basis:100%;gap:8px"><a class="ibtn sm" href="${pdfUrl(g, 'guia')}" target="_blank" rel="noopener">${I('book', 20, '#10261B', 2.4)}Guía en PDF</a><a class="ibtn sm" href="${pdfUrl(g, 'plan')}" target="_blank" rel="noopener">${I('book', 20, '#10261B', 2.4)}Plan de asistencia técnica</a></div>` : ''}</div>`; }).join('');
+        <a class="ibtn sm" href="#/d/guia/${esc(g.id)}" aria-label="Editar ${esc(g.title)}">${I('pencil', 22, '#10261B', 2.4)}</a><button class="ibtn sm danger" data-act="delGuide" data-g="${esc(g.id)}" aria-label="Borrar ${esc(g.title)}">${I('trash', 22, '#B0185A', 2.4)}</button>${pdfUrl(g, 'guia') ? `<div class="row" style="flex-basis:100%;gap:8px"><a class="ibtn sm" href="${pdfUrl(g, 'guia')}" target="_blank" rel="noopener">${I('book', 20, '#10261B', 2.4)}Guía en PDF</a>${pdfUrl(g, 'plan') ? `<a class="ibtn sm" href="${pdfUrl(g, 'plan')}" target="_blank" rel="noopener">${I('book', 20, '#10261B', 2.4)}Plan de asistencia técnica</a>` : ''}</div>` : ''}</div>`; }).join('');
     return `${title('Guías', 'Pasos cortos, actividad y preguntas')}<div class="stack pad dgrid" style="padding-top:14px">${rows || '<div class="empty" style="margin:0">Aún no hay guías.</div>'}<a class="btn" href="#/d/guia/nueva">Nueva guía ${I('plus', 28, '#10261B', 2.8)}</a></div>${teacherNav('g')}`;
   }
 
